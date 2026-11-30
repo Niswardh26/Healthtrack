@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from database.db import get_db_connection
@@ -14,12 +14,42 @@ def create_symptom(
         raise ValueError("patient_id must not be empty.")
     if not isinstance(symptom_description, str) or not symptom_description.strip():
         raise ValueError("symptom_description must not be empty.")
-    if isinstance(severity, bool) or not isinstance(severity, int) or not 1 <= severity <= 10:
+    if (
+        isinstance(severity, bool)
+        or not isinstance(severity, int)
+        or not 1 <= severity <= 10
+    ):
         raise ValueError("severity must be an integer between 1 and 10.")
 
-    timestamp = datetime.now(timezone.utc).isoformat()
     connection = get_db_connection()
+
     try:
+        # Lock the database for this write operation.
+        connection.execute("BEGIN IMMEDIATE")
+
+        timestamp = datetime.now(timezone.utc)
+
+        # Get the most recent timestamp for this patient.
+        latest_record = connection.execute(
+            """
+            SELECT timestamp
+            FROM symptom_logs
+            WHERE patient_id = ?
+            ORDER BY timestamp DESC, id DESC
+            LIMIT 1
+            """,
+            (patient_id.strip(),),
+        ).fetchone()
+
+        # Ensure each new record has a unique, increasing timestamp.
+        if latest_record is not None:
+            latest_timestamp = datetime.fromisoformat(latest_record["timestamp"])
+
+            if timestamp <= latest_timestamp:
+                timestamp = latest_timestamp + timedelta(microseconds=1)
+
+        timestamp = timestamp.isoformat()
+
         cursor = connection.execute(
             """
             INSERT INTO symptom_logs (
@@ -30,9 +60,16 @@ def create_symptom(
             )
             VALUES (?, ?, ?, ?)
             """,
-            (patient_id.strip(), symptom_description.strip(), severity, timestamp),
+            (
+                patient_id.strip(),
+                symptom_description.strip(),
+                severity,
+                timestamp,
+            ),
         )
+
         connection.commit()
+
         row = connection.execute(
             """
             SELECT id, patient_id, symptom_description, severity, timestamp
@@ -41,9 +78,14 @@ def create_symptom(
             """,
             (cursor.lastrowid,),
         ).fetchone()
+
         if row is None:
-            raise RuntimeError("The symptom record could not be retrieved after insertion.")
+            raise RuntimeError(
+                "The symptom record could not be retrieved after insertion."
+            )
+
         return dict(row)
+
     finally:
         connection.close()
 
