@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8fc">
+    <title>HealthTrack – Patient Symptom Tracker</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <p>HEALTHTRACK</p>
+        <h1>HealthTrack – Patient Symptom Tracker</h1>
+        <p>Record symptoms and follow changes over time.</p>
+    </header>
+
+    <main>
+        <section aria-labelledby="add-symptom-heading">
+            <h2 id="add-symptom-heading">Log a symptom</h2>
+            <form id="symptomForm">
+                <div>
+                    <label for="patientId">Patient ID</label>
+                    <input
+                        type="text"
+                        id="patientId"
+                        name="patient_id"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+                <div>
+                    <label for="symptomDescription">Symptom description</label>
+                    <textarea
+                        id="symptomDescription"
+                        name="symptom_description"
+                        rows="3"
+                        required
+                    ></textarea>
+                </div>
+                <div>
+                    <label for="severity">Severity</label>
+                    <select id="severity" name="severity" required>
+                        <option value="" disabled selected>Select severity</option>
+                        <option value="1">1 – Mild</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5 – Moderate</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10 – Severe</option>
+                    </select>
+                </div>
+                <button type="submit" id="submitButton">Save symptom</button>
+            </form>
+            <p id="statusMessage" role="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="history-heading">
+            <h2 id="history-heading">Symptom history</h2>
+            <p id="emptyState">No symptom records yet. Add a symptom to see it here.</p>
+            <div>
+                <table id="symptomTable">
+                    <caption>Recorded symptoms, ordered from oldest to newest</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Description</th>
+                            <th scope="col">Severity</th>
+                            <th scope="col">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section aria-labelledby="trend-heading">
+            <h2 id="trend-heading">Severity trend</h2>
+            <p>A visual summary of symptom severity will appear here.</p>
+            <canvas
+                id="severityChart"
+                role="img"
+                aria-label="Severity trend chart"
+            ></canvas>
+        </section>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
